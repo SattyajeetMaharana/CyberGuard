@@ -1,0 +1,94 @@
+{
+  "dataset": "EMBER 2017 feature version 1",
+  "source": "official Elastic EMBER release",
+  "archive_sha256": "a5603de2f34f02ab6e21df7a0f97ec4ac84ddc65caee33fb610093dd6f9e1df9",
+  "expected_sha256": "a5603de2f34f02ab6e21df7a0f97ec4ac84ddc65caee33fb610093dd6f9e1df9",
+  "archive_members": [
+    {
+      "name": "ember/train_features_1.jsonl",
+      "size_bytes": 1502322842
+    },
+    {
+      "name": "ember/train_features_0.jsonl",
+      "size_bytes": 447551319
+    },
+    {
+      "name": "ember/ember_model_2017.txt",
+      "size_bytes": 342650
+    },
+    {
+      "name": "ember/train_features_3.jsonl",
+      "size_bytes": 1475729013
+    },
+    {
+      "name": "ember/test_features.jsonl",
+      "size_bytes": 1693011911
+    },
+    {
+      "name": "ember/train_features_5.jsonl",
+      "size_bytes": 1470523103
+    },
+    {
+      "name": "ember/train_features_4.jsonl",
+      "size_bytes": 1585813923
+    },
+    {
+      "name": "ember/train_features_2.jsonl",
+      "size_bytes": 1606039918
+    }
+  ],
+  "label_mapping": {
+    "0": "benign",
+    "1": "malicious",
+    "-1": "unlabelled; excluded"
+  },
+  "source_rows_seen": {
+    "train": 600000,
+    "test": 200000,
+    "unlabelled": 300000
+  },
+  "split_method": "official train/test file separation; SHA-256 grouped 90/10 train/validation split",
+  "splits": {
+    "train": {
+      "rows": 30000,
+      "labels": {
+        "0": 15000,
+        "1": 15000
+      },
+      "source_labelled_rows_seen": {
+        "0": 270049,
+        "1": 269926
+      },
+      "reservoir_cap_per_class": 15000
+    },
+    "validation": {
+      "rows": 10000,
+      "labels": {
+        "1": 5000,
+        "0": 5000
+      },
+      "source_labelled_rows_seen": {
+        "0": 29951,
+        "1": 30074
+      },
+      "reservoir_cap_per_class": 5000
+    },
+    "test": {
+      "rows": 20000,
+      "labels": {
+        "1": 10000,
+        "0": 10000
+      },
+      "source_labelled_rows_seen": {
+        "0": 100000,
+        "1": 100000
+      },
+      "reservoir_cap_per_class": 10000
+    }
+  },
+  "warnings": [
+    "Features are static PE metadata only; no executable files are present or run.",
+    "Reservoir caps bound local memory and balance classes.",
+    "Dataset is historical and research-oriented; it does not establish current production detection."
+  ]
+}

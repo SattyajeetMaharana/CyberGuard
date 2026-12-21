@@ -1,0 +1,40 @@
+{
+  "dataset": "Nazario phishing positives + SpamAssassin easy-ham negatives",
+  "class_scope": "phishing versus historical ham; SpamAssassin spam excluded because it is not labelled phishing",
+  "source_rows": {
+    "nazario": 1268,
+    "easy_ham": 2473
+  },
+  "conflicting_content_hashes_removed": 0,
+  "clean_unique_rows": 3741,
+  "split_strategy": "sender-domain grouped holdout; fallback to per-message hash for missing sender; seed 42",
+  "group_overlaps": {
+    "train_validation": 0,
+    "train_test": 0,
+    "validation_test": 0
+  },
+  "split_rows": {
+    "train": 2618,
+    "validation": 560,
+    "test": 563
+  },
+  "label_counts": {
+    "train": {
+      "0": 1752,
+      "1": 866
+    },
+    "validation": {
+      "0": 360,
+      "1": 200
+    },
+    "test": {
+      "0": 361,
+      "1": 202
+    }
+  },
+  "limitations": [
+    "labels are strongly associated with dataset source",
+    "Nazario later mailboxes include personal data",
+    "SpamAssassin corpus is old and ham-only negatives do not model contemporary legitimate email"
+  ]
+}

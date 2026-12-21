@@ -1,0 +1,23 @@
+{
+  "dataset": "CEAS_08",
+  "source": "Zenodo record 8339691",
+  "source_sha256": "22375e7d5f5a8229dbe987914ee9b3705656c590038662a7df6054629b376074",
+  "source_rows": 39154,
+  "duplicate_rows_removed": 0,
+  "clean_rows": 39154,
+  "label_counts": {
+    "1": 21842,
+    "0": 17312
+  },
+  "split_rows": {
+    "train": 28300,
+    "validation": 5507,
+    "test": 5347
+  },
+  "group_overlaps": {
+    "train_validation": 0,
+    "train_test": 0,
+    "validation_test": 0
+  },
+  "split_strategy": "sender-domain grouped holdout; seed 42"
+}

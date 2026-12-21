@@ -1,0 +1,20 @@
+# Dataset registry
+
+This registry records evidence available in the repository audit. Candidate sources in the master prompt are not marked verified until source, terms, format and labels are checked.
+
+| Dataset ID | Module | Name/source | Local files found | Licence/version/checksum | Status |
+|---|---|---|---|---|---|
+| existing_phishing | phishing_email | Existing `ml/datasets/phishing/` folder; source not recorded | CEAS_08 and Nazario raw files now present; CEAS split prepared; SpamAssassin parsed | CEAS SHA-256 `22375e7d5f5a8229dbe987914ee9b3705656c590038662a7df6054629b376074`; split report has 0 sender-domain overlap | ACQUIRED; CEAS validation passed; candidate retraining in progress |
+| phiusiil_uci_967 | malicious_url | [UCI PhiUSIIL Phishing URL (Website)](https://archive.ics.uci.edu/dataset/967/phiusil-phishing-url-dataset) | Original CSV now at `ml/datasets/malicious_url/raw/`; 235,795 rows, 54 features; processed grouped splits regenerated | UCI lists CC BY 4.0; SHA-256 recorded after local verification in split report | ACQUIRED; validation passed; domain-group leakage check has zero overlap |
+| existing_account_takeover | login_attack | Official RBA release | `ml/datasets/account_takeover/raw/rba-dataset.zip`; streamed `rba-dataset.csv` member (31M rows) into bounded grouped splits without extraction | Synthetic CC BY 4.0 per release; archive SHA-256 `ca1d974e97aebfb30878a613f4ca5c793860a98ba2acb5185c9bc610d7432a33`; details and counts in `rba_streaming_report.json` | ACQUIRED; validation, group leakage check and three-candidate training completed; synthetic data warning applies |
+| existing_deepfake | deepfake | Existing `ml/datasets/deepfake/` folder | Placeholder folders only | Not verified | NEEDS DATASET |
+| qr_payloads | qr_phishing | To be generated from verified URL data | Not generated | Source terms pending | NOT STARTED |
+| uci_sms_spam_228 | smishing | [UCI SMS Spam Collection](https://archive.ics.uci.edu/dataset/228/sms+spam+collection) | File at `ml/datasets/smishing/SMSSpamCollection`; 5,572 rows, 403 duplicates removed | UCI lists CC BY 4.0; SHA-256 recorded after local verification in split report | ACQUIRED; validation passed |
+| spamassassin_20030228 | phishing_email | [Apache SpamAssassin public corpus](https://spamassassin.apache.org/old/publiccorpus/) | Easy ham and spam archives at `ml/datasets/phishing/raw/spamassassin/`; safely extracted, 2,961 unique messages parsed | Archive SHA-256 values and counts in `ml/datasets/phishing/raw/spamassassin/validation_report.json`; message copyright remains with original senders; labels represent generic ham/spam | ACQUIRED for email baseline; not phishing-specific |
+| nazario_2023_2025 | phishing_email | [Official Nazario corpus](https://monkey.org/~jose/phishing/) | Three mbox files at `ml/datasets/phishing/raw/nazario/`; 1,268 deduplicated messages | Owner README states CC BY 4.0 with attribution; later emails are not anonymized; hashes in Nazario validation report | ACQUIRED; personal data limits local handling |
+| ceas_08_zenodo | phishing_email | [Phishing Email Curated Datasets, Zenodo 8339691](https://zenodo.org/records/8339691) | `CEAS_08.csv`; 39,154 rows, labels 0/1; sender-domain grouped splits | SHA-256 `22375e7d5f5a8229dbe987914ee9b3705656c590038662a7df6054629b376074`; metadata describes CC BY 4.0 | ACQUIRED; validation passed; 0 group overlap |
+| ember_2017 | malicious_file | [Elastic EMBER project](https://github.com/elastic/ember) | `ml/datasets/malicious_file/raw/ember_dataset.tar.bz2`, 1,673,963,887 bytes; checksum verified before safe streaming preparation | SHA-256 matches official `a5603de2f34f02ab6e21df7a0f97ec4ac84ddc65caee33fb610093dd6f9e1df9`; official repository identifies 2017 feature version 1 | ACQUIRED; preparation in progress; no executable binaries are present or executed |
+| smishing | smishing | Source not selected | None found | Not verified | NEEDS DATASET |
+| fraud_call | fraud_call | Source not selected | None found | Not verified | NEEDS DATASET |
+
+No dataset is marked downloaded, licensed, checksum-verified, or training-ready based solely on directory presence.

@@ -14,7 +14,7 @@ def test_malicious_url_predictor_returns_valid_result():
     assert 0.0 <= result["probability_malicious"] <= 1.0
     assert 0.0 <= result["probability_benign"] <= 1.0
     assert 0.0 <= result["confidence"] <= 1.0
-    assert result["model_version"] == "malicious-url-xgboost-v1"
+    assert result["model_version"] in {"malicious-url-xgboost-v1", "malicious-url-ensemble-v1"}
     assert result["feature_version"] == "malicious-url-url-only-v1"
 
 

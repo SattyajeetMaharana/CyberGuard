@@ -1,0 +1,26 @@
+{
+  "dataset": "PhiUSIIL Phishing URL Dataset",
+  "source": "UCI ML Repository dataset 967",
+  "source_rows": 235795,
+  "repeated_url_rows_removed": 425,
+  "clean_unique_url_rows": 235370,
+  "conflicting_url_count": 0,
+  "split_strategy": "registrable-domain heuristic group holdout; seed 42",
+  "raw_url_column_used_for_grouping": true,
+  "label_mapping": {
+    "0": "malicious",
+    "1": "benign"
+  },
+  "split_rows": {
+    "train": 165233,
+    "validation": 40278,
+    "test": 29859
+  },
+  "group_overlaps": {
+    "train_validation": 0,
+    "train_test": 0,
+    "validation_test": 0
+  },
+  "feature_version": "malicious-url-url-only-v1",
+  "source_sha256": "a236549cd369cd80bd478ff8e1779cbf44c58d5c3f79f7a51a1adbed7d06d1c6"
+}

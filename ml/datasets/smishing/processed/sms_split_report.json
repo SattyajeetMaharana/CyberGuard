@@ -1,0 +1,18 @@
+{
+  "dataset": "SMS Spam Collection",
+  "source": "UCI ML Repository dataset 228",
+  "source_rows": 5572,
+  "duplicate_rows_removed": 403,
+  "clean_rows": 5169,
+  "split_strategy": "stratified random; seed 42/43; exact duplicates removed",
+  "label_mapping": {
+    "ham": 0,
+    "spam": 1
+  },
+  "split_rows": {
+    "train": 3617,
+    "validation": 776,
+    "test": 776
+  },
+  "source_sha256": "7d039a24a6083ed9ef0f806ebad56bbb976e3aeb8de05669173bfdc4996c239d"
+}

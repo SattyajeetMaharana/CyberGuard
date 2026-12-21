@@ -26,6 +26,13 @@ class MaliciousURLPredictor:
         model_path: str | Path | None = None,
     ) -> None:
         root = Path(__file__).resolve().parents[3]
+        ensemble_path = root / "ml" / "models" / "trained" / "malicious_url" / "candidates" / "ensemble.joblib"
+        if model_path is None and ensemble_path.is_file():
+            from ml.inference.public_module_predictor import PublicModulePredictor
+            self.ensemble_predictor = PublicModulePredictor("malicious_url")
+            self.model_path = ensemble_path
+            self.model = None
+            return
 
         if model_path is None:
             config_path = (
@@ -53,6 +60,23 @@ class MaliciousURLPredictor:
 
     def predict(self, url: str) -> dict:
         """Predict the security class for one URL."""
+
+        if getattr(self, "ensemble_predictor", None) is not None:
+            result = self.ensemble_predictor.predict_url(url)
+            probability_malicious = result["probability"]
+            probability_benign = 1.0 - probability_malicious
+            return {
+                "url": url,
+                "prediction": result["label"],
+                "probability_malicious": probability_malicious,
+                "probability_benign": probability_benign,
+                "confidence": max(probability_malicious, probability_benign),
+                "model_version": "malicious-url-ensemble-v1",
+                "feature_version": "malicious-url-url-only-v1",
+                "features": result["features"],
+                "candidate_probabilities": result["models"],
+                "threshold": result["threshold"],
+            }
 
         features = extract_url_features(url)
 

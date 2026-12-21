@@ -1,0 +1,45 @@
+{
+  "splits": {
+    "train": {
+      "rows": 164759,
+      "label_counts": {
+        "1": 94395,
+        "0": 70364
+      },
+      "exact_duplicate_rows": 141814
+    },
+    "validation": {
+      "rows": 35305,
+      "label_counts": {
+        "1": 20227,
+        "0": 15078
+      },
+      "exact_duplicate_rows": 28185
+    },
+    "test": {
+      "rows": 35306,
+      "label_counts": {
+        "1": 20228,
+        "0": 15078
+      },
+      "exact_duplicate_rows": 27987
+    }
+  },
+  "pairwise_overlap": {
+    "train_validation": {
+      "exact_full_record_overlap": 3762,
+      "feature_vector_overlap": 3703,
+      "raw_identity_available": false
+    },
+    "train_test": {
+      "exact_full_record_overlap": 3720,
+      "feature_vector_overlap": 3673,
+      "raw_identity_available": false
+    },
+    "validation_test": {
+      "exact_full_record_overlap": 2302,
+      "feature_vector_overlap": 2279,
+      "raw_identity_available": false
+    }
+  }
+}

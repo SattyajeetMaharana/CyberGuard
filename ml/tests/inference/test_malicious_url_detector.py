@@ -26,7 +26,7 @@ def test_detector_returns_detection(detector):
         "CRITICAL",
     }
     assert 0.0 <= result.confidence <= 1.0
-    assert result.model_version == "malicious-url-xgboost-v1"
+    assert result.model_version in {"malicious-url-xgboost-v1", "malicious-url-ensemble-v1"}
     assert result.explanation
     assert result.indicators
     assert result.recommended_actions
@@ -104,7 +104,7 @@ def test_detector_handles_url_edge_cases(detector, url):
     }
 
     assert 0.0 <= result.confidence <= 1.0
-    assert result.model_version == "malicious-url-xgboost-v1"
+    assert result.model_version in {"malicious-url-xgboost-v1", "malicious-url-ensemble-v1"}
     assert result.indicators
     assert result.explanation
     assert result.recommended_actions

@@ -1,0 +1,100 @@
+{
+  "module": "login_attack",
+  "test_set_used_for_final_metrics_only": true,
+  "models": [
+    {
+      "module": "login_attack",
+      "model_id": "xgboost_login_events",
+      "training_rows": 10000,
+      "train_seconds": 0.19061759999931382,
+      "artifact_bytes": 279860,
+      "threshold": 0.27319220893889995,
+      "validation_f1": 0.8554294676630686,
+      "accuracy": 0.8453,
+      "precision": 0.7976210998103775,
+      "recall": 0.9254,
+      "f1": 0.8567725210628645,
+      "roc_auc": 0.8843214799999999,
+      "pr_auc": 0.8542042851151765,
+      "false_positive_rate": 0.2348,
+      "false_negative_rate": 0.0746,
+      "brier_score": 0.12284755247559803,
+      "confusion_matrix": {
+        "tn": 3826,
+        "fp": 1174,
+        "fn": 373,
+        "tp": 4627
+      }
+    },
+    {
+      "module": "login_attack",
+      "model_id": "random_forest_login_events",
+      "training_rows": 10000,
+      "train_seconds": 0.903723399998853,
+      "artifact_bytes": 22428845,
+      "threshold": 0.33437013107606317,
+      "validation_f1": 0.8566651184393869,
+      "accuracy": 0.8411,
+      "precision": 0.8011654600035317,
+      "recall": 0.9074,
+      "f1": 0.8509800243833818,
+      "roc_auc": 0.87997566,
+      "pr_auc": 0.8443008114856815,
+      "false_positive_rate": 0.2252,
+      "false_negative_rate": 0.0926,
+      "brier_score": 0.12531104300316373,
+      "confusion_matrix": {
+        "tn": 3874,
+        "fp": 1126,
+        "fn": 463,
+        "tp": 4537
+      }
+    },
+    {
+      "module": "login_attack",
+      "model_id": "logistic_login_events",
+      "training_rows": 10000,
+      "train_seconds": 0.27676830000018526,
+      "artifact_bytes": 2285,
+      "threshold": 0.4240085079490762,
+      "validation_f1": 0.8140491913101732,
+      "accuracy": 0.8052,
+      "precision": 0.7844891871737509,
+      "recall": 0.8416,
+      "f1": 0.8120416827479737,
+      "roc_auc": 0.82221624,
+      "pr_auc": 0.7547818445687968,
+      "false_positive_rate": 0.2312,
+      "false_negative_rate": 0.1584,
+      "brier_score": 0.15785247525931684,
+      "confusion_matrix": {
+        "tn": 3844,
+        "fp": 1156,
+        "fn": 792,
+        "tp": 4208
+      }
+    },
+    {
+      "module": "login_attack",
+      "model_id": "soft_vote_ensemble",
+      "threshold": 0.35628448872061286,
+      "accuracy": 0.8382,
+      "precision": 0.7963547143357869,
+      "recall": 0.9088,
+      "f1": 0.8488697926396414,
+      "roc_auc": 0.8772884,
+      "pr_auc": 0.8418399886448437,
+      "false_positive_rate": 0.2324,
+      "false_negative_rate": 0.0912,
+      "brier_score": 0.12708173816135931,
+      "confusion_matrix": {
+        "tn": 3838,
+        "fp": 1162,
+        "fn": 456,
+        "tp": 4544
+      },
+      "validation_f1": 0.8507683762266247,
+      "hard_vote_accuracy": 0.8398
+    }
+  ]
+}

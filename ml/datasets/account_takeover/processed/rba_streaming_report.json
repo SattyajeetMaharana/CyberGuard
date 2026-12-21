@@ -1,0 +1,55 @@
+{
+  "dataset": "RBA synthetic authentication events",
+  "source": "official das-group release",
+  "archive_sha256": "ca1d974e97aebfb30878a613f4ca5c793860a98ba2acb5185c9bc610d7432a33",
+  "archive_member": "rba-dataset.csv",
+  "archive_uncompressed_member_bytes": 9052907531,
+  "label_definition": "Is Attack IP OR Is Account Takeover; both source columns excluded from model features",
+  "split_method": "stable User ID hash buckets (70/15/15); disjoint user groups",
+  "reservoir_cap_per_split_and_class": 5000,
+  "split_results": {
+    "train": {
+      "rows": 10000,
+      "labels": {
+        "1": 5000,
+        "0": 5000
+      },
+      "source_rows_seen": {
+        "0": 23458530,
+        "1": 2664822
+      }
+    },
+    "validation": {
+      "rows": 10000,
+      "labels": {
+        "1": 5000,
+        "0": 5000
+      },
+      "source_rows_seen": {
+        "0": 2353031,
+        "1": 217072
+      }
+    },
+    "test": {
+      "rows": 10000,
+      "labels": {
+        "1": 5000,
+        "0": 5000
+      },
+      "source_rows_seen": {
+        "0": 2360662,
+        "1": 215147
+      }
+    }
+  },
+  "group_overlaps": {
+    "train_validation": 0,
+    "train_test": 0,
+    "validation_test": 0
+  },
+  "warnings": [
+    "Dataset is fully synthetic and unsuitable as production evidence.",
+    "Reservoir sampling caps each split at 5000 records per class.",
+    "Categorical values use deterministic hashed codes; group split uses user ID."
+  ]
+}

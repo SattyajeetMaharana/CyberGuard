@@ -1,0 +1,106 @@
+{
+  "module": "malicious_url",
+  "test_set_used_for_final_metrics_only": true,
+  "models": [
+    {
+      "module": "malicious_url",
+      "model_id": "xgboost_lexical",
+      "training_rows": 165233,
+      "train_seconds": 2.740438800001357,
+      "artifact_bytes": 421712,
+      "latency_ms_per_sample": 0.0024614320640384945,
+      "threshold": 0.7997195349592245,
+      "validation_f1": 0.9950487056670793,
+      "accuracy": 0.9956796945644529,
+      "precision": 0.9959735701011769,
+      "recall": 0.9907569066447571,
+      "f1": 0.9933583895381763,
+      "roc_auc": 0.9971689613354431,
+      "pr_auc": 0.9970844383350985,
+      "false_positive_rate": 0.0019381771195706192,
+      "false_negative_rate": 0.009243093355242888,
+      "brier_score": 0.004711974173464687,
+      "confusion_matrix": {
+        "tn": 20083,
+        "fp": 39,
+        "fn": 90,
+        "tp": 9647
+      }
+    },
+    {
+      "module": "malicious_url",
+      "model_id": "random_forest_lexical",
+      "training_rows": 165233,
+      "train_seconds": 23.109506799999508,
+      "artifact_bytes": 22315664,
+      "latency_ms_per_sample": 0.018359087712224453,
+      "threshold": 0.7978429077616552,
+      "validation_f1": 0.9947779273216689,
+      "accuracy": 0.9954452593857799,
+      "precision": 0.9960731631704041,
+      "recall": 0.9899352983465133,
+      "f1": 0.9929947460595446,
+      "roc_auc": 0.9970184978338513,
+      "pr_auc": 0.9970184613549391,
+      "false_positive_rate": 0.0018884802703508599,
+      "false_negative_rate": 0.010064701653486701,
+      "brier_score": 0.00447703523400671,
+      "confusion_matrix": {
+        "tn": 20084,
+        "fp": 38,
+        "fn": 98,
+        "tp": 9639
+      }
+    },
+    {
+      "module": "malicious_url",
+      "model_id": "logistic_lexical",
+      "training_rows": 165233,
+      "train_seconds": 4.056457599999703,
+      "artifact_bytes": 2432,
+      "latency_ms_per_sample": 0.0005822666532901464,
+      "threshold": 0.9677472958970919,
+      "validation_f1": 0.9943292287751134,
+      "accuracy": 0.9945075186710874,
+      "precision": 0.9995825070451936,
+      "recall": 0.9835678340351237,
+      "f1": 0.9915105083341961,
+      "roc_auc": 0.9937717169795418,
+      "pr_auc": 0.9941881989119326,
+      "false_positive_rate": 0.00019878739687903787,
+      "false_negative_rate": 0.016432165964876247,
+      "brier_score": 0.005689272696144906,
+      "confusion_matrix": {
+        "tn": 20118,
+        "fp": 4,
+        "fn": 160,
+        "tp": 9577
+      }
+    },
+    {
+      "module": "malicious_url",
+      "model_id": "soft_vote_ensemble",
+      "train_seconds": null,
+      "artifact_bytes": null,
+      "latency_ms_per_sample": null,
+      "threshold": 0.6510886159752901,
+      "validation_f1": 0.995718555618386,
+      "accuracy": 0.99621554640142,
+      "precision": 0.9974157535662601,
+      "recall": 0.9909623087193181,
+      "f1": 0.9941785585492762,
+      "roc_auc": 0.9971742030591925,
+      "pr_auc": 0.9971295842103303,
+      "false_positive_rate": 0.0012424212304939866,
+      "false_negative_rate": 0.009037691280681935,
+      "brier_score": 0.004061971020020279,
+      "confusion_matrix": {
+        "tn": 20097,
+        "fp": 25,
+        "fn": 88,
+        "tp": 9649
+      },
+      "hard_vote_accuracy": 0.9956462038246425
+    }
+  ]
+}
