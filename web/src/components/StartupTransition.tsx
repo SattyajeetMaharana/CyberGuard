@@ -1,69 +1,77 @@
 import { useEffect, useState, type ReactNode } from "react";
 
-import CyberGuardLogo from "./CyberGuardLogo";
+import logoImg from "../assets/logo.png";
 import { useTheme } from "../context/ThemeContext";
 
 interface StartupTransitionProps {
   children: ReactNode;
 }
 
+type HighlightColor = "red" | "green" | "blue";
+
 export default function StartupTransition({
   children,
 }: StartupTransitionProps) {
   const { theme } = useTheme();
 
-  const [showIntro, setShowIntro] = useState(true);
-  const [logoVisible, setLogoVisible] = useState(false);
-  const [logoLeaving, setLogoLeaving] = useState(false);
+  // Animation lifecycle phases: 'popout' -> 'submerge' -> 'done'
+  const [phase, setPhase] = useState<"popout" | "submerge" | "done">("popout");
+
+  // Pick a random highlight color each time the site loads / reloads
+  const [highlightColor] = useState<HighlightColor>(() => {
+    const colors: HighlightColor[] = ["red", "green", "blue"];
+    return colors[Math.floor(Math.random() * colors.length)];
+  });
 
   useEffect(() => {
-    setShowIntro(true);
-    setLogoVisible(false);
-    setLogoLeaving(false);
+    // Phase 1: Logo pops out forward (stays prominent until 1250ms)
+    const popoutTimer = window.setTimeout(() => {
+      // Phase 2: Logo submerges into the background to reveal the home page
+      setPhase("submerge");
+    }, 1250);
 
-    const logoTimer = window.setTimeout(() => {
-      setLogoVisible(true);
-    }, 50);
-
-    const leaveTimer = window.setTimeout(() => {
-      setLogoLeaving(true);
-    }, 900);
-
-    const finishTimer = window.setTimeout(() => {
-      setShowIntro(false);
-    }, 1350);
+    // Phase 3: Transition finishes and leaves DOM
+    const doneTimer = window.setTimeout(() => {
+      setPhase("done");
+    }, 2050);
 
     return () => {
-      window.clearTimeout(logoTimer);
-      window.clearTimeout(leaveTimer);
-      window.clearTimeout(finishTimer);
+      window.clearTimeout(popoutTimer);
+      window.clearTimeout(doneTimer);
     };
   }, []);
+
+  if (phase === "done") {
+    return <>{children}</>;
+  }
 
   return (
     <>
       <div
-        className={`startup-transition startup-transition-${theme} ${
-          showIntro ? "startup-transition-active" : ""
-        }`}
+        className={`startup-transition-overlay startup-transition-${theme} startup-${phase} startup-highlight-${highlightColor}`}
+        aria-hidden="true"
       >
-        <div
-          className={`startup-logo ${
-            logoVisible ? "startup-logo-visible" : ""
-          } ${
-            logoLeaving ? "startup-logo-leaving" : ""
-          }`}
-        >
-          <CyberGuardLogo
-            className="startup-logo-link"
-            aria-label="CyberGuard"
-          />
+        <div className={`startup-backdrop-glow glow-${highlightColor}`} />
+
+        <div className={`startup-logo-container startup-logo-${phase}`}>
+          <div className={`startup-logo-frame frame-${highlightColor}`}>
+            <img
+              src={logoImg}
+              alt="CyberGuard Shield"
+              className="startup-shield-img"
+            />
+          </div>
+
+          <div className="startup-brand-text">
+            <strong>CYBERGUARD</strong>
+            <span className={`text-${highlightColor}`}>INITIALIZING DEFENSE SYSTEMS</span>
+          </div>
         </div>
       </div>
 
       <div
-        className={`startup-content ${
-          !showIntro ? "startup-content-visible" : ""
+        className={`startup-page-underlay ${
+          phase === "submerge" ? "startup-page-revealing" : ""
         }`}
       >
         {children}

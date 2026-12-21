@@ -39,7 +39,7 @@
     "colsample_bytree": 0.8,
     "device": null,
     "early_stopping_rounds": null,
-    "enable_categorical": true,
+    "enable_categorical": false,
     "eval_metric": "logloss",
     "feature_types": null,
     "feature_weights": null,
@@ -77,18 +77,18 @@
     "test": 35306
   },
   "validation_metrics": {
-    "accuracy": 0.9942784308171647,
-    "precision": 0.9934453698684146,
-    "recall": 0.996588718050131,
-    "f1": 0.9950145614294881,
-    "roc_auc": 0.9975745001751017
+    "accuracy": 0.9943350800169948,
+    "precision": 0.9939328170473043,
+    "recall": 0.9961932070994216,
+    "f1": 0.9950617283950617,
+    "roc_auc": 0.9975323108976546
   },
   "test_metrics": {
-    "accuracy": 0.9946751260408996,
-    "precision": 0.994131571160864,
-    "recall": 0.9965888866917144,
-    "f1": 0.9953587122895373,
-    "roc_auc": 0.998046007114596
+    "accuracy": 0.9949583640174474,
+    "precision": 0.9945244672454617,
+    "recall": 0.99668775954123,
+    "f1": 0.9956049382716049,
+    "roc_auc": 0.9980252233570327
   },
   "model_path": "ml\\models\\trained\\malicious_url\\malicious_url_xgboost.json"
 }

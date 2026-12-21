@@ -1,4 +1,5 @@
 import { NavLink } from "react-router-dom";
+import type { MouseEvent } from "react";
 
 import logo from "../assets/logo.png";
 
@@ -7,6 +8,9 @@ interface CyberGuardLogoProps {
   className?: string;
   showName?: boolean;
   alt?: string;
+  onClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
+  onMouseEnter?: () => void;
+  onMouseLeave?: () => void;
 }
 
 export default function CyberGuardLogo({
@@ -14,12 +18,18 @@ export default function CyberGuardLogo({
   className = "",
   showName = false,
   alt = "CyberGuard",
+  onClick,
+  onMouseEnter,
+  onMouseLeave,
 }: CyberGuardLogoProps) {
   return (
     <NavLink
       to={to}
       className={`cyberguard-logo ${className}`.trim()}
       aria-label="CyberGuard Home"
+      onClick={onClick}
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
     >
       <img
         src={logo}

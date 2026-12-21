@@ -4,6 +4,7 @@ import { NavLink, useNavigate } from "react-router-dom";
 
 import { ApiError } from "../services/api";
 import { useAuth } from "../context/AuthContext";
+import { IconZap } from "../components/Icons";
 
 function getLoginErrorMessage(error: unknown): string {
   if (error instanceof ApiError) {
@@ -27,7 +28,7 @@ function getLoginErrorMessage(error: unknown): string {
 
 export default function Login() {
   const navigate = useNavigate();
-  const { login, isAuthenticated } = useAuth();
+  const { login, loginAsDemoAdmin, isAuthenticated } = useAuth();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -78,6 +79,21 @@ export default function Login() {
       setErrorMessage(getLoginErrorMessage(error));
       setIsSubmitting(false);
     }
+  };
+
+  const handleInstantAdminLogin = async () => {
+    if (isSubmitting || isEntering) return;
+    setErrorMessage("");
+    setIsSubmitting(true);
+    await loginAsDemoAdmin();
+    setIsEntering(true);
+    document.body.classList.add("auth-transition-active");
+    window.setTimeout(() => {
+      navigate("/dashboard", {
+        replace: true,
+        state: { fromLogin: true },
+      });
+    }, 850);
   };
 
   const isBusy = isSubmitting || isEntering;
@@ -159,6 +175,31 @@ export default function Login() {
                   ? "Preparing your secure organization workspace."
                   : "Enter your organization credentials to continue."}
               </p>
+
+              {!isEntering && (
+                <button
+                  type="button"
+                  className="button button-primary instant-admin-banner-btn"
+                  onClick={handleInstantAdminLogin}
+                  disabled={isBusy}
+                  style={{
+                    width: "100%",
+                    marginTop: "16px",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: "8px",
+                    background: "var(--cg-blue)",
+                    color: "#ffffff",
+                    borderColor: "var(--cg-blue-dark)",
+                  }}
+                >
+                  <span>
+                    <IconZap size={14} className="icon-mr" /> Instant One-Click Admin Access
+                  </span>
+                  <span>→</span>
+                </button>
+              )}
             </div>
 
             {errorMessage && !isEntering && (

@@ -1,322 +1,377 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { BackendService } from "../services/backendIntegration";
+import { useAuth } from "../context/AuthContext";
+import { IconAlertTriangle, IconCheck, IconShield } from "../components/Icons";
+import type { AdminThreatIncident } from "../types";
 
 type ThreatSeverity = "Critical" | "High" | "Medium";
 
-type Threat = {
+interface GeneralThreat {
   id: string;
   type: string;
   source: string;
   severity: ThreatSeverity;
+  target: string;
   time: string;
-};
+  status: "Active" | "Contained" | "Mitigated";
+}
 
-type ThreatVote = "Confirmed Threat" | "False Positive" | "Needs Review";
-
-const threats: Threat[] = [
+const generalThreats: GeneralThreat[] = [
   {
     id: "THR-001",
-    type: "Phishing URL",
-    source: "Web Analysis",
+    type: "Phishing URL Attack Vector",
+    source: "Gateway Heuristic Filter",
     severity: "Critical",
+    target: "Corporate Inboxes & Communication Gateways",
     time: "10:42 AM",
+    status: "Active",
   },
   {
     id: "THR-002",
-    type: "Suspicious QR Code",
-    source: "QR Analysis",
+    type: "Deepfake Voice Clone Injection",
+    source: "Audio Neural Forensic Filter",
     severity: "High",
+    target: "Executive Call Verification",
     time: "09:36 AM",
+    status: "Contained",
   },
   {
     id: "THR-003",
-    type: "Malicious File",
-    source: "File Analysis",
+    type: "QR Code Reverse Proxy Phish",
+    source: "Camera OCR Scanner",
     severity: "High",
+    target: "Finance Invoicing Terminal",
     time: "09:12 AM",
+    status: "Active",
   },
   {
     id: "THR-004",
-    type: "Suspicious Activity",
-    source: "Behavior Analysis",
-    severity: "Medium",
+    type: "Unauthorized Credential Exfiltration",
+    source: "Identity Behavior Heuristics",
+    severity: "Critical",
+    target: "Admin SuperUser Session",
     time: "08:48 AM",
+    status: "Active",
   },
 ];
 
-const voteOptions: ThreatVote[] = [
-  "Confirmed Threat",
-  "False Positive",
-  "Needs Review",
-];
-
 export default function Threats() {
-  const [selectedThreat, setSelectedThreat] = useState<Threat | null>(null);
-  const [votes, setVotes] = useState<Record<string, ThreatVote>>({});
+  const { user } = useAuth();
+  const [adminIncidents, setAdminIncidents] = useState<AdminThreatIncident[]>([]);
+  const [selectedThreat, setSelectedThreat] = useState<GeneralThreat | null>(null);
+  const [voteToast, setVoteToast] = useState<string | null>(null);
 
-  const selectedVote = selectedThreat
-    ? votes[selectedThreat.id]
-    : undefined;
+  useEffect(() => {
+    BackendService.getAdminThreatIncidents().then((data) =>
+      setAdminIncidents(data),
+    );
+  }, []);
 
-  const handleVote = (vote: ThreatVote) => {
-    if (!selectedThreat) {
-      return;
-    }
-
-    setVotes((current) => ({
-      ...current,
-      [selectedThreat.id]: vote,
-    }));
+  const notify = (msg: string) => {
+    setVoteToast(msg);
+    window.setTimeout(() => setVoteToast(null), 4000);
   };
 
-  const closeThreatPanel = () => {
-    setSelectedThreat(null);
+  const handleCastAdminVote = async (
+    incidentId: string,
+    decision: "suspend" | "clear",
+  ) => {
+    const voterEmail = user?.email || "sarah.connor@cyberguard.internal";
+    const res = await BackendService.castAdminVote(
+      incidentId,
+      voterEmail,
+      decision,
+    );
+    if (res.success) {
+      setAdminIncidents((prev) =>
+        prev.map((inc) => (inc.id === incidentId ? res.incident : inc)),
+      );
+      if (res.incident.status === "suspended") {
+        notify(
+          `MAJORITY REACHED: Admin ${res.incident.compromisedAdminName} is now SUSPENDED.`,
+        );
+      } else {
+        notify(`Vote recorded: ${decision.toUpperCase()} by ${voterEmail}`);
+      }
+    }
   };
 
   return (
-    <div className="organization-section">
+    <div className="organization-section threats-page">
+      {voteToast && (
+        <div className="dashboard-toast-notification" role="status">
+          <span className="toast-bullet" />
+          <span>{voteToast}</span>
+        </div>
+      )}
+
       <header className="organization-section-header">
         <div>
-          <span className="organization-section-eyebrow">
-            SECURITY MONITORING
-          </span>
+          <div className="badge-row">
+            <span className="organization-section-eyebrow">
+              REAL-TIME THREAT RADAR
+            </span>
+            <span className="badge-highlight-red">CRITICAL HEURISTICS ACTIVE</span>
+          </div>
 
-          <h1>Threat Center</h1>
+          <h1>Threat Center &amp; Admin Consensus</h1>
 
           <p>
-            Monitor detected threats and review security events across your
-            organization.
+            Continuous detection of phishing, deepfakes, and internal account
+            compromise. If a threat is detected on an administrator, it is
+            reported to all peer admins for majority vote suspension.
           </p>
         </div>
 
-        <button type="button" className="button button-secondary">
-          Export Report
-        </button>
+        <div className="threats-header-pills">
+          <span className="stat-pill-red">Critical: 2</span>
+          <span className="stat-pill-yellow">High: 2</span>
+          <span className="stat-pill-green">Mitigated: 98.4%</span>
+        </div>
       </header>
 
-      <section className="threat-stat-grid">
-        <article className="organization-stat-card">
-          <span>Total Threats</span>
-          <strong>12</strong>
-          <p>Detected today</p>
-        </article>
-
-        <article className="organization-stat-card">
-          <span>Critical</span>
-          <strong>02</strong>
-          <p>Immediate attention</p>
-        </article>
-
-        <article className="organization-stat-card">
-          <span>High</span>
-          <strong>04</strong>
-          <p>Requires review</p>
-        </article>
-
-        <article className="organization-stat-card">
-          <span>Resolved</span>
-          <strong>08</strong>
-          <p>Handled threats</p>
-        </article>
-      </section>
-
-      <section className="organization-panel threat-table-panel">
-        <div className="organization-panel-header">
-          <div>
-            <span>DETECTED EVENTS</span>
-            <h2>Recent threats</h2>
+      {/* ADMIN THREAT DETECTION & PEER MAJORITY CONSENSUS SYSTEM */}
+      {adminIncidents.map((incident) => (
+        <section
+          key={incident.id}
+          className={`admin-threat-consensus-panel ${
+            incident.status === "suspended"
+              ? "threat-status-suspended"
+              : "threat-status-active"
+          }`}
+        >
+          <div className="consensus-panel-header">
+            <div className="consensus-title-group">
+              <span className="badge-danger-critical">
+                {incident.status === "suspended"
+                  ? "ADMIN SUSPENDED BY MAJORITY"
+                  : "CRITICAL ADMIN THREAT DETECTED"}
+              </span>
+              <h2>{incident.threatTitle}</h2>
+            </div>
+            <span className="consensus-time-tag">{incident.detectedAt}</span>
           </div>
 
-          <span className="organization-panel-meta">Today</span>
+          <div className="consensus-body">
+            <div className="consensus-description-card">
+              <div className="compromised-admin-profile">
+                <IconAlertTriangle size={24} className="admin-avatar-warning text-red" />
+                <div className="admin-profile-details">
+                  <div className="admin-name-row">
+                    <strong>{incident.compromisedAdminName}</strong>
+                  </div>
+                  <span className="admin-email-text">{incident.compromisedAdminEmail}</span>
+                </div>
+                <span className="threat-type-pill">{incident.threatType}</span>
+              </div>
+              <p>{incident.anomalyDescription}</p>
+
+              {incident.status === "suspended" && (
+                <div className="majority-resolved-notice">
+                  <IconCheck size={16} className="resolved-check text-green" />
+                  <div>
+                    <strong>Action Enforced: Privileges Revoked</strong>
+                    <p>
+                      3 out of 5 Administrators reached majority consensus. This
+                      admin account has been suspended and cryptographic session
+                      tokens revoked.
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Voting Console */}
+            <div className="consensus-voting-box">
+              <div className="voting-box-heading">
+                <span>ADMIN CONSENSUS COMMITTEE</span>
+                <strong>Majority Vote Required (3 of 5)</strong>
+              </div>
+
+              <div className="vote-tally-bar">
+                <div className="vote-tally-labels">
+                  <span className="votes-suspend-label">
+                    Suspend Votes: {incident.votesToSuspend.length} / 5
+                  </span>
+                  <span className="votes-needed">
+                    {incident.votesToSuspend.length >= 3
+                      ? "Majority Met"
+                      : `${3 - incident.votesToSuspend.length} more needed`}
+                  </span>
+                </div>
+
+                <div className="vote-progress-track">
+                  <div
+                    className="vote-progress-fill"
+                    style={{
+                      width: `${(incident.votesToSuspend.length / 5) * 100}%`,
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* Voter list */}
+              <div className="voters-list">
+                <span className="voters-title">Recorded Admin Votes:</span>
+                <div className="voters-chips">
+                  {incident.votesToSuspend.map((voter) => (
+                    <span key={voter} className="voter-chip vote-suspend">
+                      <IconCheck size={12} className="icon-mr" /> {voter.split("@")[0]} (Suspend)
+                    </span>
+                  ))}
+                  {incident.votesToClear.map((voter) => (
+                    <span key={voter} className="voter-chip vote-clear">
+                      ○ {voter.split("@")[0]} (Clear)
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              {/* Cast Vote Buttons */}
+              {incident.status === "voting_active" && (
+                <div className="voting-action-buttons">
+                  <button
+                    type="button"
+                    className="button button-danger vote-btn-suspend"
+                    onClick={() => handleCastAdminVote(incident.id, "suspend")}
+                  >
+                    <span>Vote to Suspend Admin</span>
+                    <IconShield size={16} aria-hidden="true" />
+                  </button>
+
+                  <button
+                    type="button"
+                    className="button button-secondary vote-btn-clear"
+                    onClick={() => handleCastAdminVote(incident.id, "clear")}
+                  >
+                    <span>Vote to Clear / False Alarm</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+      ))}
+
+      {/* GENERAL THREATS RADAR */}
+      <section className="organization-panel general-threats-panel">
+        <div className="organization-panel-header">
+          <div>
+            <span>ACTIVE INCIDENT QUEUE</span>
+            <h2>Detected Threat Feeds</h2>
+          </div>
+          <span className="organization-panel-meta">LIVE FEED</span>
         </div>
 
-        <div className="threat-list">
-          {threats.map((threat) => {
-            const vote = votes[threat.id];
-
-            return (
-              <button
-                type="button"
-                className="threat-row threat-row-button"
-                key={threat.id}
-                onClick={() => setSelectedThreat(threat)}
-                aria-label={`Review ${threat.type}, ${threat.id}`}
-              >
-                <span className="threat-id">{threat.id}</span>
-
-                <span className="threat-main">
-                  <strong>{threat.type}</strong>
-                  <span>{threat.source}</span>
-                </span>
-
-                <span
-                  className={`threat-severity threat-${threat.severity.toLowerCase()}`}
-                >
-                  {threat.severity}
-                </span>
-
-                <span className="threat-time">{threat.time}</span>
-
-                {vote ? (
-                  <span className="threat-vote-state">
-                    {vote}
-                  </span>
-                ) : (
-                  <span className="threat-review-action">
-                    Review →
-                  </span>
-                )}
-              </button>
-            );
-          })}
+        <div className="threats-table-wrapper">
+          <table className="threats-table">
+            <thead>
+              <tr>
+                <th>Threat Vector</th>
+                <th>Detection Source</th>
+                <th>Target Asset</th>
+                <th>Severity</th>
+                <th>Time</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {generalThreats.map((thr) => (
+                <tr key={thr.id} className="threat-table-row">
+                  <td>
+                    <strong>{thr.type}</strong>
+                    <div className="table-sub">{thr.id}</div>
+                  </td>
+                  <td>{thr.source}</td>
+                  <td>
+                    <code>{thr.target}</code>
+                  </td>
+                  <td>
+                    <span
+                      className={`badge-severity ${
+                        thr.severity === "Critical"
+                          ? "badge-danger-critical"
+                          : "badge-danger-high"
+                      }`}
+                    >
+                      {thr.severity}
+                    </span>
+                  </td>
+                  <td>{thr.time}</td>
+                  <td>
+                    <span className="status-pill status-pill-yellow">
+                      {thr.status}
+                    </span>
+                  </td>
+                  <td>
+                    <button
+                      type="button"
+                      className="button button-secondary btn-sm"
+                      onClick={() => setSelectedThreat(thr)}
+                    >
+                      Investigate
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </section>
 
+      {/* MODAL: Threat Investigation */}
       {selectedThreat && (
         <div
-          className="threat-modal-backdrop"
+          className="admin-modal-overlay"
+          onClick={() => setSelectedThreat(null)}
           role="presentation"
-          onClick={closeThreatPanel}
         >
-          <section
-            className="threat-detail-modal"
+          <div
+            className="admin-modal-card"
+            onClick={(e) => e.stopPropagation()}
             role="dialog"
-            aria-modal="true"
-            aria-labelledby="threat-detail-title"
-            onClick={(event) => event.stopPropagation()}
+            aria-labelledby="threat-modal-title"
           >
-            <div className="threat-detail-header">
-              <div>
-                <span className="organization-section-eyebrow">
-                  THREAT REVIEW
-                </span>
-
-                <h2 id="threat-detail-title">
-                  {selectedThreat.type}
-                </h2>
-
-                <p>{selectedThreat.id}</p>
-              </div>
-
-              <button
-                type="button"
-                className="threat-modal-close"
-                onClick={closeThreatPanel}
-                aria-label="Close threat review"
-              >
-                ×
-              </button>
+            <div className="modal-header">
+              <span className="badge-danger-critical">
+                {selectedThreat.severity.toUpperCase()} SEVERITY
+              </span>
+              <h2 id="threat-modal-title">{selectedThreat.type}</h2>
             </div>
 
-            <div className="threat-detail-status-row">
-              <span
-                className={`threat-severity threat-${selectedThreat.severity.toLowerCase()}`}
-              >
-                {selectedThreat.severity}
-              </span>
-
-              <span className="threat-detail-source">
-                {selectedThreat.source}
-              </span>
-
-              <span className="threat-detail-time">
-                {selectedThreat.time}
-              </span>
-            </div>
-
-            <div className="threat-detail-summary">
-              <div>
-                <span>THREAT ID</span>
-                <strong>{selectedThreat.id}</strong>
-              </div>
-
-              <div>
-                <span>DETECTION SOURCE</span>
-                <strong>{selectedThreat.source}</strong>
-              </div>
-
-              <div>
-                <span>DETECTED</span>
-                <strong>{selectedThreat.time}</strong>
-              </div>
-            </div>
-
-            <div className="threat-voting-section">
-              <div>
-                <span className="organization-section-eyebrow">
-                  SECURITY ASSESSMENT
-                </span>
-
-                <h3>How should this event be classified?</h3>
-
+            <div className="modal-content-body">
+              <div className="threat-inspect-details">
                 <p>
-                  Record your organization's assessment of this detected
-                  event.
+                  <strong>Identifier:</strong> {selectedThreat.id}
+                </p>
+                <p>
+                  <strong>Detection Engine:</strong> {selectedThreat.source}
+                </p>
+                <p>
+                  <strong>Target Vector:</strong> {selectedThreat.target}
+                </p>
+                <p>
+                  <strong>Timestamp:</strong> Today at {selectedThreat.time}
+                </p>
+                <p>
+                  <strong>Remediation Strategy:</strong> Automated neural
+                  containment rule executed. Payload blocked from reaching the
+                  internal network.
                 </p>
               </div>
-
-              <div className="threat-vote-options">
-                {voteOptions.map((option) => {
-                  const isSelected = selectedVote === option;
-
-                  return (
-                    <button
-                      type="button"
-                      key={option}
-                      className={`threat-vote-button ${
-                        isSelected ? "selected" : ""
-                      }`}
-                      onClick={() => handleVote(option)}
-                    >
-                      <span
-                        className="threat-vote-indicator"
-                        aria-hidden="true"
-                      >
-                        {isSelected ? "✓" : ""}
-                      </span>
-
-                      <span>
-                        <strong>{option}</strong>
-                        <small>
-                          {option === "Confirmed Threat"
-                            ? "Treat this event as a genuine security threat."
-                            : option === "False Positive"
-                              ? "Mark this detection as non-malicious."
-                              : "Keep this event open for further investigation."}
-                        </small>
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
             </div>
 
-            {selectedVote && (
-              <div className="threat-vote-confirmation">
-                <span aria-hidden="true">✓</span>
-
-                <div>
-                  <strong>Assessment recorded</strong>
-                  <span>
-                    {selectedVote} selected for {selectedThreat.id}.
-                  </span>
-                </div>
-              </div>
-            )}
-
-            <div className="threat-detail-footer">
-              <span>
-                Frontend assessment state · Backend persistence pending
-              </span>
-
+            <div className="modal-actions-row">
               <button
                 type="button"
                 className="button button-primary"
-                onClick={closeThreatPanel}
+                onClick={() => setSelectedThreat(null)}
               >
-                Done
+                Close Forensics
               </button>
             </div>
-          </section>
+          </div>
         </div>
       )}
     </div>

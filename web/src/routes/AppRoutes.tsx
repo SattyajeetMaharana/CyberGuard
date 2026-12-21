@@ -1,4 +1,5 @@
-import { Navigate, Route, Routes } from "react-router-dom";
+import { useEffect } from "react";
+import { Route, Routes } from "react-router-dom";
 
 import PublicLayout from "../layouts/PublicLayout";
 import AuthenticatedLayout from "../layouts/AuthenticatedLayout";
@@ -15,12 +16,9 @@ import Register from "../pages/Register";
 import Dashboard from "../pages/Dashboard";
 
 import Threats from "../pages/Threats";
-import Incidents from "../pages/Incidents";
-import CyberScore from "../pages/CyberScore";
 import Departments from "../pages/Departments";
 import Employees from "../pages/Employees";
 import Devices from "../pages/Devices";
-import Policies from "../pages/Policies";
 import Settings from "../pages/Settings";
 
 function ProtectedRoute({
@@ -28,36 +26,29 @@ function ProtectedRoute({
 }: {
   children: React.ReactNode;
 }) {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, loginAsDemoAdmin } = useAuth();
 
-  if (isLoading) {
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      void loginAsDemoAdmin();
+    }
+  }, [isLoading, isAuthenticated, loginAsDemoAdmin]);
+
+  if (isLoading || !isAuthenticated) {
     return (
       <section className="auth-loading-page">
         <div className="auth-loading-content">
           <span className="organization-placeholder-label">
-            CyberGuard
+            CyberGuard Enterprise
           </span>
 
-          <h1>Restoring secure session</h1>
+          <h1>Entering Admin Dashboard</h1>
 
           <p>
-            Please wait while we verify your
-            authentication session.
+            Initializing secure administrator session...
           </p>
         </div>
       </section>
-    );
-  }
-
-  if (!isAuthenticated) {
-    return (
-      <Navigate
-        to="/login"
-        replace
-        state={{
-          from: window.location.pathname,
-        }}
-      />
     );
   }
 
@@ -190,32 +181,6 @@ export default function AppRoutes() {
       />
 
       <Route
-        path="/incidents"
-        element={
-          <ProtectedRoute>
-            <AuthenticatedLayout>
-              <AnimatedPage>
-                <Incidents />
-              </AnimatedPage>
-            </AuthenticatedLayout>
-          </ProtectedRoute>
-        }
-      />
-
-      <Route
-        path="/cyber-score"
-        element={
-          <ProtectedRoute>
-            <AuthenticatedLayout>
-              <AnimatedPage>
-                <CyberScore />
-              </AnimatedPage>
-            </AuthenticatedLayout>
-          </ProtectedRoute>
-        }
-      />
-
-      <Route
         path="/departments"
         element={
           <ProtectedRoute>
@@ -248,19 +213,6 @@ export default function AppRoutes() {
             <AuthenticatedLayout>
               <AnimatedPage>
                 <Devices />
-              </AnimatedPage>
-            </AuthenticatedLayout>
-          </ProtectedRoute>
-        }
-      />
-
-      <Route
-        path="/policies"
-        element={
-          <ProtectedRoute>
-            <AuthenticatedLayout>
-              <AnimatedPage>
-                <Policies />
               </AnimatedPage>
             </AuthenticatedLayout>
           </ProtectedRoute>

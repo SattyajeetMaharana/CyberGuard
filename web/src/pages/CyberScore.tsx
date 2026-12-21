@@ -1,160 +1,122 @@
-const categories = [
-  {
-    name: "Threat Detection",
-    score: 86,
-    description: "Coverage across detected security threats.",
-  },
-  {
-    name: "Incident Response",
-    score: 74,
-    description: "Organization's incident handling posture.",
-  },
-  {
-    name: "Device Security",
-    score: 81,
-    description: "Security visibility across managed devices.",
-  },
-  {
-    name: "Policy Compliance",
-    score: 69,
-    description: "Alignment with organizational security policies.",
-  },
-  {
-    name: "Employee Security",
-    score: 78,
-    description: "Security posture across organizational users.",
-  },
-];
-
-const improvements = [
-  "Review unresolved high-severity incidents.",
-  "Strengthen organization security policies.",
-  "Review devices with recent suspicious activity.",
-];
+import { useState, useEffect } from "react";
+import { BackendService } from "../services/backendIntegration";
+import { IconAlertTriangle } from "../components/Icons";
+import type { DepartmentScore } from "../types";
 
 export default function CyberScore() {
+  const [departments, setDepartments] = useState<DepartmentScore[]>([]);
+
+  useEffect(() => {
+    BackendService.getDepartmentScores().then((depts) => {
+      setDepartments(depts);
+    });
+  }, []);
+
+  const overallAvg =
+    departments.length > 0
+      ? Math.round(
+          departments.reduce((acc, d) => acc + d.averageScore, 0) /
+            departments.length,
+        )
+      : 78;
+
+  const lowDepts = departments.filter((d) => d.isLowScoreWarning);
+
   return (
-    <div className="organization-section">
+    <div className="organization-section cyber-score-page">
       <header className="organization-section-header">
         <div>
-          <span className="organization-section-eyebrow">
-            SECURITY ANALYTICS
-          </span>
+          <div className="badge-row">
+            <span className="organization-section-eyebrow">
+              SECURITY ANALYTICS &amp; FORENSICS
+            </span>
+            <span className="badge-highlight-blue">ENTERPRISE AUDIT</span>
+          </div>
 
-          <h1>Cyber Score</h1>
+          <h1>Cyber Score &amp; Risk Posture Analysis</h1>
 
           <p>
-            Understand your organization's current security posture through a
-            centralized cybersecurity score.
+            Holistic organizational posture analysis combining enterprise department-wise
+            risk tracking, benchmark compliance, and data leakage defense across your workforce.
           </p>
         </div>
 
-        <button type="button" className="button button-secondary">
-          Export Report
-        </button>
+        <div className="score-header-stats">
+          <div className="header-score-pill">
+            <span>Overall Score:</span>
+            <strong className={overallAvg < 70 ? "text-danger" : "text-success"}>
+              {overallAvg}/100
+            </strong>
+          </div>
+        </div>
       </header>
 
-      <section className="cyber-score-overview">
-        <div className="cyber-score-main">
-          <span className="cyber-score-label">CURRENT SCORE</span>
-
-          <div className="cyber-score-value">
-            <strong>78</strong>
-            <span>/ 100</span>
+      {/* DEPARTMENT GRAPH ANALYSIS */}
+      <section className="dashboard-department-graph-section">
+        <div className="department-graph-header">
+          <div>
+            <div className="badge-row">
+              <span className="badge-highlight-blue">ENTERPRISE GRAPH ANALYSIS</span>
+              {lowDepts.length > 0 && (
+                <span className="badge-danger-high">
+                  <IconAlertTriangle size={14} className="icon-mr" /> {lowDepts.length} LOW SCORE DEPARTMENTS AT RISK
+                </span>
+              )}
+            </div>
+            <h2>Department Cyber Score Graph Analysis</h2>
+            <p>
+              Average risk scores calculated across personnel in each unit.
+              Departments below 70 are exposed to data leakage risks and undergo
+              the 3-stage 12-hour warning remediation cycle.
+            </p>
           </div>
 
-          <p>
-            Overall organizational cybersecurity posture based on available
-            security signals.
-          </p>
+          <div className="graph-legend">
+            <span className="legend-item legend-safe">● Safe (&ge; 70)</span>
+            <span className="legend-item legend-warning">● Warning (&lt; 70)</span>
+            <span className="legend-benchmark">--- Benchmark (70)</span>
+          </div>
         </div>
 
-        <div className="cyber-score-indicator">
-          <div className="cyber-score-ring">
-            <div>
-              <strong>78</strong>
-              <span>SCORE</span>
-            </div>
-          </div>
-        </div>
-      </section>
+        <div className="department-graph-container">
+          <div className="graph-benchmark-line" title="Security Threshold (70/100)" />
 
-      <section className="cyber-score-grid">
-        <article className="organization-panel">
-          <div className="organization-panel-header">
-            <div>
-              <span>SCORE BREAKDOWN</span>
-              <h2>Security categories</h2>
-            </div>
-
-            <span className="organization-panel-meta">Current</span>
-          </div>
-
-          <div className="score-category-list">
-            {categories.map((category) => (
-              <div className="score-category" key={category.name}>
-                <div className="score-category-header">
-                  <div>
-                    <strong>{category.name}</strong>
-                    <span>{category.description}</span>
+          <div className="graph-bars-grid">
+            {departments.map((dept) => {
+              const isLow = dept.isLowScoreWarning;
+              return (
+                <div
+                  key={dept.id}
+                  className={`dept-graph-column ${
+                    isLow ? "dept-column-warning" : "dept-column-safe"
+                  }`}
+                >
+                  <div className="dept-bar-value">
+                    <strong>{dept.averageScore}</strong>
+                    <small>/100</small>
                   </div>
 
-                  <b>{category.score}</b>
+                  <div className="dept-bar-track">
+                    <div
+                      className={`dept-bar-fill ${
+                        isLow ? "bar-fill-warning" : "bar-fill-safe"
+                      }`}
+                      style={{ height: `${dept.averageScore}%` }}
+                    >
+                      {isLow && <span className="warning-pulse-dot" />}
+                    </div>
+                  </div>
+
+                  <div className="dept-bar-meta">
+                    <strong className="dept-name">{dept.name}</strong>
+                    <span className="dept-count">{dept.headCount} personnel</span>
+                    {isLow && (
+                      <span className="dept-warning-chip">LEAKAGE RISK</span>
+                    )}
+                  </div>
                 </div>
-
-                <div className="score-category-bar">
-                  <span style={{ width: `${category.score}%` }} />
-                </div>
-              </div>
-            ))}
-          </div>
-        </article>
-
-        <article className="organization-panel">
-          <div className="organization-panel-header">
-            <div>
-              <span>IMPROVEMENT AREAS</span>
-              <h2>Recommended attention</h2>
-            </div>
-          </div>
-
-          <div className="score-improvement-list">
-            {improvements.map((item, index) => (
-              <div className="score-improvement" key={item}>
-                <span>{String(index + 1).padStart(2, "0")}</span>
-                <p>{item}</p>
-              </div>
-            ))}
-          </div>
-        </article>
-      </section>
-
-      <section className="organization-panel score-history-panel">
-        <div className="organization-panel-header">
-          <div>
-            <span>SCORE HISTORY</span>
-            <h2>Security posture over time</h2>
-          </div>
-
-          <span className="organization-panel-meta">Last 30 days</span>
-        </div>
-
-        <div className="score-history">
-          <div className="score-history-line">
-            <span style={{ height: "48%" }} />
-            <span style={{ height: "56%" }} />
-            <span style={{ height: "51%" }} />
-            <span style={{ height: "64%" }} />
-            <span style={{ height: "61%" }} />
-            <span style={{ height: "73%" }} />
-            <span style={{ height: "78%" }} />
-          </div>
-
-          <div className="score-history-labels">
-            <span>Week 1</span>
-            <span>Week 2</span>
-            <span>Week 3</span>
-            <span>Week 4</span>
+              );
+            })}
           </div>
         </div>
       </section>

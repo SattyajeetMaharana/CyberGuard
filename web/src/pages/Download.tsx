@@ -1,74 +1,75 @@
+import { useState } from "react";
 import { NavLink } from "react-router-dom";
+import { BackendService } from "../services/backendIntegration";
 
 const platforms = [
   {
     label: "Mobile",
-    title: "Protect Me",
+    title: "Protect Me (Mobile App)",
     description:
-      "A personal cybersecurity experience designed to help users identify and respond to potential digital threats.",
-    status: "Available",
+      "A personal cybersecurity mobile experience designed to monitor calls, SMS, URLs, emails, and detect deepfakes.",
+    status: "Available for iOS & Android",
   },
   {
     label: "Web",
     title: "Protect My Organization",
     description:
-      "A centralized web workspace for organizations to monitor threats, manage security, and understand their cybersecurity posture.",
+      "A centralized web command center for organizations to monitor threats, department cyber scores, and device logins.",
     status: "Web Platform",
   },
 ];
 
 const requirements = [
   "Internet connection",
-  "Modern supported browser",
-  "Organization account for the web portal",
+  "Modern supported browser (Chrome, Firefox, Edge, Safari)",
+  "Organization corporate account for the web portal",
+  "Mobile app compatible with iOS 16+ & Android 12+",
 ];
 
 export default function Download() {
+  const [downloadCount] = useState(() => BackendService.getDownloadsCount());
+
   return (
     <div className="download-page">
-      <section className="download-hero">
+      <section className="download-hero interactive-component">
         <div className="download-hero-content">
-          <span className="home-eyebrow">
-            CYBERGUARD ACCESS
-          </span>
+          <div className="home-pill-badge">
+            <span className="pill-dot-green" />
+            <span>CROSS-PLATFORM DEPLOYMENT</span>
+          </div>
 
           <h1>
             Security wherever
-            <span>you need it.</span>
+            <span className="home-title-highlight">you need it.</span>
           </h1>
 
           <p>
             Access CyberGuard through the platform designed for your
-            security needs. Protect personal devices with the mobile
-            experience or manage organizational security through the
-            web platform.
+            security needs. Protect personal mobile endpoints or manage
+            organizational risk through our unified command center.
           </p>
 
-          <div className="download-counter">
+          <div className="download-counter interactive-component">
             <span className="download-counter-label">
-              PLATFORM ACTIVITY
+              TOTAL PLATFORM DOWNLOADS
             </span>
 
             <div className="download-counter-value">
               <span className="download-counter-number">
-                10,000
+                {downloadCount.toLocaleString()}
               </span>
 
-              <span className="download-counter-plus">
-                +
-              </span>
+              <span className="download-counter-plus">+</span>
             </div>
 
             <span className="download-counter-caption">
-              SECURITY CONNECTIONS
+              ACTIVE VERIFIED INSTALLATIONS
             </span>
           </div>
         </div>
 
-        <div className="download-hero-stat">
-          <span className="download-hero-stat-label">
-            CYBERGUARD
-          </span>
+        <div className="download-hero-stat interactive-component">
+          <span className="download-hero-stat-label">CYBERGUARD</span>
 
           <strong>ONE</strong>
 
@@ -82,19 +83,15 @@ export default function Download() {
 
       <section className="download-platforms">
         <div className="download-section-heading">
-          <span className="home-eyebrow">
-            CHOOSE YOUR PLATFORM
-          </span>
+          <span className="home-eyebrow">CHOOSE YOUR PLATFORM</span>
 
-          <h2>
-            One ecosystem. Two experiences.
-          </h2>
+          <h2>One ecosystem. Two experiences.</h2>
         </div>
 
         <div className="download-platform-grid">
           {platforms.map((platform) => (
             <article
-              className="download-platform-card"
+              className="download-platform-card interactive-component"
               key={platform.title}
             >
               <div className="download-platform-top">
@@ -116,31 +113,26 @@ export default function Download() {
                   to="/login"
                   className="button button-primary download-platform-button"
                 >
-                  Open Web Platform
+                  Open Organization Portal
                 </NavLink>
               ) : (
-                <button
-                  type="button"
+                <NavLink
+                  to="/how-it-works"
                   className="button button-secondary download-platform-button"
-                  disabled
                 >
-                  Coming Soon
-                </button>
+                  View Mobile Capabilities
+                </NavLink>
               )}
             </article>
           ))}
         </div>
       </section>
 
-      <section className="download-requirements">
+      <section className="download-requirements interactive-component">
         <div>
-          <span className="home-eyebrow">
-            REQUIREMENTS
-          </span>
+          <span className="home-eyebrow">REQUIREMENTS</span>
 
-          <h2>
-            Simple to get started.
-          </h2>
+          <h2>Simple to get started.</h2>
 
           <p>
             CyberGuard is designed to keep access straightforward
@@ -152,35 +144,25 @@ export default function Download() {
         <ul>
           {requirements.map((requirement, index) => (
             <li key={requirement}>
-              <span>
-                {String(index + 1).padStart(2, "0")}
-              </span>
-
+              <span>{String(index + 1).padStart(2, "0")}</span>
               {requirement}
             </li>
           ))}
         </ul>
       </section>
 
-      <section className="download-cta">
-        <span className="home-eyebrow">
-          ORGANIZATIONS
-        </span>
+      <section className="download-cta interactive-component">
+        <span className="home-eyebrow">ORGANIZATIONS</span>
 
-        <h2>
-          Ready to secure your organization?
-        </h2>
+        <h2>Ready to secure your organization?</h2>
 
         <p>
           Create an organization workspace and start building a
           centralized view of your cybersecurity environment.
         </p>
 
-        <NavLink
-          to="/register"
-          className="button button-primary"
-        >
-          Create Organization
+        <NavLink to="/register" className="button button-primary">
+          Create Organization Account →
         </NavLink>
       </section>
     </div>
